@@ -46,6 +46,7 @@
     prioQuery: "",
     actasQuery: "",
     actasFilter: "ALL",
+    actasLimit: 200,
     activeView: "mapa",
     map: null,
     geoLayer: null,
@@ -536,6 +537,7 @@
     const segments = [
       { label: "Municipio: Ahome", fn: (p) => p.municipio === "Ahome" },
       { label: "Municipio: Juan José Ríos", fn: (p) => p.municipio !== "Ahome" },
+      { label: "Distrito Local 02", fn: (p) => p.distrito_local === 2 },
       { label: "Distrito Local 03", fn: (p) => p.distrito_local === 3 },
       { label: "Distrito Local 04", fn: (p) => p.distrito_local === 4 },
       { label: "Distrito Local 05", fn: (p) => p.distrito_local === 5 },
@@ -835,6 +837,8 @@
     const flat = [];
     for (const f of state.geojson.features) {
       const p = f.properties;
+      if (!passesMapGeoScope(p)) continue;
+      if (state.mun !== "ALL" && p.municipio !== state.mun) continue;
       for (const c of p.casillas_detalle || []) {
         if (filt === "ANULADAS" && !c.anulada) continue;
         if (filt === "ESPECIALES" && !c.especial) continue;
@@ -846,18 +850,34 @@
       }
     }
 
+    const va = state.resumen && state.resumen.mesa_voto_anticipado;
+    if (va && va.casillas > 0 && filt === "ALL" && !q && isUnfilteredFullDistrict()) {
+      flat.push({
+        p: { seccion: "—", colonia: "Mesa de Voto Anticipado", localidad: "Cómputo distrital", municipio: "Dtto. 02" },
+        c: { casilla: "VA", ln: 0, morena: va.morena, oposicion: va.oposicion, mc: va.mc, total: va.total, anticipado: true },
+      });
+    }
+
     document.getElementById("actas-count-sub").textContent = `${fmtInt.format(flat.length)} actas (${
       state.mode === "post_tepjf" ? "Post-TEPJF" : "Oficial INE"
     }).`;
 
-    tbody.innerHTML = flat
-      .slice(0, 260)
+    const slice = flat.slice(0, state.actasLimit);
+    const moreBar = document.getElementById("actas-more");
+    if (moreBar) {
+      moreBar.classList.toggle("hidden", slice.length >= flat.length);
+      document.getElementById("actas-more-text").textContent = `Mostrando ${fmtInt.format(slice.length)} de ${fmtInt.format(flat.length)} actas`;
+    }
+
+    tbody.innerHTML = slice
       .map(({ p, c }) => {
         const rowCls = c.anulada ? "cas-anulada" : "";
         const badges = [
           c.anulada ? `<span class="cas-badge anul">ANULADA</span>` : "",
           c.especial ? `<span class="cas-badge esp">ESP</span>` : "",
+          c.anticipado ? `<span class="cas-badge va">VA</span>` : "",
         ].join("");
+        const jumpBtn = c.anticipado ? "" : `<button type="button" class="btn-mini-jump" data-jump-sec="${p.seccion}">Mapa</button>`;
         return `
           <tr class="${rowCls}">
             <td class="rk-sec">${p.seccion}</td>
@@ -866,12 +886,12 @@
               <span class="rk-col" title="${p.colonia}">${p.colonia}</span>
               <span class="rk-loc">${p.localidad} · ${p.municipio}</span>
             </td>
-            <td class="num">${c.especial ? "—" : fmtInt.format(c.ln)}</td>
+            <td class="num">${c.especial || c.anticipado ? "—" : fmtInt.format(c.ln)}</td>
             <td class="num">${fmtInt.format(c.morena)}</td>
             <td class="num">${fmtInt.format(c.oposicion)}</td>
             <td class="num">${fmtInt.format(c.mc)}</td>
             <td class="num"><strong>${fmtInt.format(c.total)}</strong></td>
-            <td class="num"><button type="button" class="btn-mini-jump" data-jump-sec="${p.seccion}">Mapa</button></td>
+            <td class="num">${jumpBtn}</td>
           </tr>`;
       })
       .join("");
@@ -929,9 +949,8 @@
       }
     }
     renderSectionDetail(secId);
-    if (window.innerWidth <= 1024) {
-      document.getElementById("intel-panel").classList.add("open");
-      document.getElementById("btn-mobile-panel").setAttribute("aria-expanded", "true");
+    if (window.innerWidth <= 1024 && state.setPanelOpen) {
+      state.setPanelOpen(true);
     }
   }
 
@@ -1142,8 +1161,7 @@
     document.getElementById("btn-home").addEventListener("click", () => {
       const wasOnMap = state.activeView === "mapa";
       switchView("mapa");
-      document.getElementById("intel-panel").classList.remove("open");
-      document.getElementById("btn-mobile-panel").setAttribute("aria-expanded", "false");
+      if (state.setPanelOpen) state.setPanelOpen(false);
       if (wasOnMap && state.map) {
         setMapGeoScope("ALL");
         state.map.setView([25.81, -108.99], 12);
@@ -1271,11 +1289,22 @@
 
     document.getElementById("actas-search").addEventListener("input", (e) => {
       state.actasQuery = e.target.value;
+      state.actasLimit = 200;
       renderActasTable();
     });
 
     document.getElementById("actas-filter").addEventListener("change", (e) => {
       state.actasFilter = e.target.value;
+      state.actasLimit = 200;
+      renderActasTable();
+    });
+
+    document.getElementById("btn-actas-more").addEventListener("click", () => {
+      state.actasLimit += 300;
+      renderActasTable();
+    });
+    document.getElementById("btn-actas-all").addEventListener("click", () => {
+      state.actasLimit = 100000;
       renderActasTable();
     });
 
@@ -1300,12 +1329,19 @@
     const mobileBtn = document.getElementById("btn-mobile-panel");
     const closePanelBtn = document.getElementById("btn-close-panel");
     const panelEl = document.getElementById("intel-panel");
+    const backdropEl = document.getElementById("panel-backdrop");
     const setPanelOpen = (open) => {
       panelEl.classList.toggle("open", open);
+      if (backdropEl) backdropEl.classList.toggle("open", open);
       mobileBtn.setAttribute("aria-expanded", String(open));
     };
+    state.setPanelOpen = setPanelOpen;
     mobileBtn.addEventListener("click", () => setPanelOpen(!panelEl.classList.contains("open")));
     if (closePanelBtn) closePanelBtn.addEventListener("click", () => setPanelOpen(false));
+    if (backdropEl) backdropEl.addEventListener("click", () => setPanelOpen(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && panelEl.classList.contains("open")) setPanelOpen(false);
+    });
 
     const legendBtn = document.getElementById("btn-toggle-legend");
     const legendEl = document.getElementById("map-legend");
@@ -1336,8 +1372,13 @@
       });
     }
 
+    let resizeTimer = null;
     window.addEventListener("resize", () => {
-      if (state.map) state.map.invalidateSize();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (state.map) state.map.invalidateSize();
+        if (window.innerWidth > 1024 && state.setPanelOpen) state.setPanelOpen(false);
+      }, 120);
     });
   }
 

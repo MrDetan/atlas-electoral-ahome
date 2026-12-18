@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0d0e" />
   <title>Atlas Electoral Distrito 02 Sinaloa — Diputación Federal 2024</title>
   <meta name="description" content="Mapa electoral por sección de la Diputación Federal del Distrito 02 de Sinaloa (PEF 2024 - Ana Ayala). Resultados oficiales INE / TEPJF." />
 
@@ -158,6 +159,8 @@
           </div>
         </div>
 
+        <div id="panel-backdrop" class="panel-backdrop" aria-hidden="true"></div>
+
         <!-- Ficha lateral limpia -->
         <aside class="intel-panel" id="intel-panel">
           <div class="mobile-sheet-bar mobile-only">
@@ -259,17 +262,17 @@
               <select id="tab-filter-mun">
                 <option value="ALL">Todo Dtto. 02</option>
                 <option value="Ahome">Ahome (477)</option>
-                <option value="Juan Jose Rios">Juan José Ríos (7)</option>
+                <option value="Juan José Ríos">Juan José Ríos (7)</option>
               </select>
             </div>
             <div class="filter-item">
               <label for="tab-filter-dl">Distrito Local:</label>
               <select id="tab-filter-dl">
                 <option value="ALL">Todos</option>
+                <option value="2">DL 02</option>
                 <option value="3">DL 03</option>
                 <option value="4">DL 04</option>
                 <option value="5">DL 05</option>
-                <option value="6">DL 06</option>
               </select>
             </div>
             <div class="filter-item">
@@ -383,17 +386,17 @@
             <select id="filter-mun">
               <option value="ALL">Todo Dtto. 02</option>
               <option value="Ahome">Ahome (477)</option>
-              <option value="Juan Jose Rios">Juan José Ríos (7)</option>
+              <option value="Juan José Ríos">Juan José Ríos (7)</option>
             </select>
           </div>
           <div class="filter-item">
             <label for="filter-dl">DL:</label>
             <select id="filter-dl">
               <option value="ALL">Todos</option>
+              <option value="2">DL 02</option>
               <option value="3">DL 03</option>
               <option value="4">DL 04</option>
               <option value="5">DL 05</option>
-              <option value="6">DL 06</option>
             </select>
           </div>
           <div class="filter-item">
@@ -501,7 +504,7 @@
           <div class="filter-item">
             <label for="actas-filter">Filtro:</label>
             <select id="actas-filter">
-              <option value="ALL">Todas (730 territoriales)</option>
+              <option value="ALL">Todas (731)</option>
               <option value="ANULADAS">Anulada TEPJF (7-B)</option>
               <option value="ESPECIALES">Especiales (S1/S2)</option>
             </select>
@@ -525,6 +528,13 @@
             </thead>
             <tbody id="actas-tbody"></tbody>
           </table>
+        </div>
+        <div id="actas-more" class="table-more-bar hidden">
+          <span id="actas-more-text"></span>
+          <div class="audit-callout-actions">
+            <button type="button" id="btn-actas-more" class="btn-secondary">Ver más</button>
+            <button type="button" id="btn-actas-all" class="btn-secondary">Ver todas</button>
+          </div>
         </div>
       </div>
     </section>
@@ -602,11 +612,12 @@
   </div>
 
   <script
+    defer
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
   ></script>
-  <script src="./data/distrito02_bundle.js"></script>
-  <script src="./assets/app.js"></script>
+  <script defer src="./data/distrito02_bundle.js"></script>
+  <script defer src="./assets/app.js"></script>
 </body>
 </html>

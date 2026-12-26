@@ -1,5 +1,5 @@
-/* Service Worker — Atlas Distrito Federal 02 Sinaloa 2024 (Modo Offline PWA) */
-const CACHE_NAME = "df02-atlas-v1";
+/* Service Worker — Atlas Electoral Ahome (Modo Offline PWA) */
+const CACHE_NAME = "atlas-electoral-ahome-v2";
 
 const CORE_ASSETS = [
   "./",

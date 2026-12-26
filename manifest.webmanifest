@@ -1,6 +1,6 @@
 {
-  "name": "Atlas Distrito 02 Sinaloa 2024",
-  "short_name": "Dip. Fed. 02",
+  "name": "Atlas Electoral Ahome",
+  "short_name": "Atlas Ahome",
   "description": "Mapa electoral y actas por sección de la Diputación Federal Distrito 02 de Sinaloa (Ana Ayala - PEF 2024).",
   "start_url": "./index.html",
   "scope": "./",

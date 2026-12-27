@@ -478,6 +478,8 @@
               <option value="BISAGRA">Bisagra (&lt;5%)</option>
               <option value="COMPETIDA">Margen &lt;10%</option>
               <option value="ALTA_ABST">Abstención &gt;48%</option>
+              <option value="CANAL_DIGITAL">Canal Digital</option>
+              <option value="CANAL_TERRITORIAL">Canal Territorial</option>
               <option value="ANULADAS">Anulada TEPJF (7-B)</option>
             </select>
           </div>
@@ -485,6 +487,8 @@
             <label for="ranking-sort">Orden:</label>
             <select id="ranking-sort">
               <option value="prioridad">Prioridad</option>
+              <option value="digital">Prioridad Digital</option>
+              <option value="territorial">Prioridad Territorial</option>
               <option value="bisagra">Menor Margen</option>
               <option value="abstencion">Mayor Abstención</option>
               <option value="ln">Mayor Padrón</option>
@@ -514,12 +518,12 @@
               <p><code>|% 1.º - % 2.º|</code>. Bisagra (&lt;5%), Competida (5–12%), Bastión (≥12%).</p>
             </div>
             <div class="guide-cell">
-              <span class="guide-term">Participación y Abstención</span>
-              <p>Votos ordinarios ÷ Lista Nominal (excluye casillas especiales de tránsito).</p>
+              <span class="guide-term">Prioridad Digital (0 – 100)</span>
+              <p>Dónde rinde más la pauta digital y activación joven: <strong>35%</strong> % internet + <strong>25%</strong> % jóvenes 18–24 + <strong>15%</strong> escolaridad + <strong>15%</strong> abstención + <strong>10%</strong> padrón.</p>
             </div>
             <div class="guide-cell">
-              <span class="guide-term">Lista Nominal (INE)</span>
-              <p>Electores con credencial vigente en las 484 secciones del Distrito Federal 02.</p>
+              <span class="guide-term">Prioridad Territorial (0 – 100)</span>
+              <p>Dónde conviene ir puerta a puerta: <strong>35%</strong> baja conectividad (100 - % internet) + <strong>25%</strong> % adultos 60+ + <strong>20%</strong> margen cerrado + <strong>20%</strong> padrón.</p>
             </div>
           </div>
         </details>
@@ -534,6 +538,9 @@
                 <th class="num" title="Votos ordinarios / Lista Nominal">Part.</th>
                 <th class="num" title="Diferencia entre 1.º y 2.º lugar">Margen</th>
                 <th class="num" title="45% competitividad + 35% abstención + 20% padrón">Prioridad</th>
+                <th class="num" title="Internet + jóvenes 18-24 + escolaridad + abstención + padrón">Dig.</th>
+                <th class="num" title="Brecha internet + adultos 60+ + margen + padrón">Terr.</th>
+                <th class="num" title="Canal sugerido según perfil censal">Canal</th>
                 <th class="num">Ganador</th>
                 <th class="num"></th>
               </tr>

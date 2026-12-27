@@ -195,6 +195,8 @@
     if (state.focus === "BISAGRA" && !(m.votos.total > 0 && m.margen_pct < 5.0)) return false;
     if (state.focus === "COMPETIDA" && !(m.votos.total > 0 && m.margen_pct < 10.0)) return false;
     if (state.focus === "ALTA_ABST" && !(m.abstencion_pct > 48.0)) return false;
+    if (state.focus === "CANAL_DIGITAL" && props.canal_sugerido !== "Digital") return false;
+    if (state.focus === "CANAL_TERRITORIAL" && props.canal_sugerido !== "Territorial") return false;
     if (state.focus === "ANULADAS" && !(props.casillas_anuladas > 0)) return false;
 
     return true;
@@ -811,6 +813,12 @@
             <div class="inegi-cell"><span>Internet</span><strong>${in20.pct_internet.toFixed(1)}%</strong></div>
             <div class="inegi-cell"><span>Automóvil</span><strong>${in20.pct_auto.toFixed(1)}%</strong></div>
             <div class="inegi-cell"><span>LN'24 / Pob18+</span><strong>${in20.razon_ln_pob18.toFixed(2)}x</strong></div>
+            <div class="inegi-cell"><span>P. Digital</span><strong>${(props.prioridad_digital || 0).toFixed(1)}</strong></div>
+            <div class="inegi-cell"><span>P. Territorial</span><strong>${(props.prioridad_territorial || 0).toFixed(1)}</strong></div>
+          </div>
+          <div class="inegi-head" style="margin-top:2px">
+            <span class="inegi-source">Canal sugerido:</span>
+            <strong style="font-size:0.72rem;color:var(--text-primary)">${props.canal_sugerido || "Sin dato"}</strong>
           </div>`;
       }
     }
@@ -914,6 +922,8 @@
     const sortKey = state.rankingSort;
     rows.sort((a, b) => {
       if (sortKey === "prioridad") return b.props.indice_prioridad - a.props.indice_prioridad;
+      if (sortKey === "digital") return (b.props.prioridad_digital || 0) - (a.props.prioridad_digital || 0);
+      if (sortKey === "territorial") return (b.props.prioridad_territorial || 0) - (a.props.prioridad_territorial || 0);
       if (sortKey === "bisagra") {
         const ma = a.m.votos.total > 0 ? a.m.margen_pct : 999;
         const mb = b.m.votos.total > 0 ? b.m.margen_pct : 999;
@@ -948,6 +958,9 @@
             <td class="num">${m.participacion_pct.toFixed(1)}%</td>
             <td class="num">${m.margen_pct.toFixed(1)}%</td>
             <td class="num"><strong>${props.indice_prioridad}</strong></td>
+            <td class="num">${(props.prioridad_digital || 0).toFixed(1)}</td>
+            <td class="num">${(props.prioridad_territorial || 0).toFixed(1)}</td>
+            <td class="num"><span class="win-pill" style="background:${props.canal_sugerido === "Digital" ? "rgba(245,158,11,0.2)" : props.canal_sugerido === "Territorial" ? "rgba(99,102,241,0.22)" : "rgba(148,163,184,0.18)"};color:${props.canal_sugerido === "Digital" ? "#FCD34D" : props.canal_sugerido === "Territorial" ? "#A5B4FC" : "#CBD5E1"}">${(props.canal_sugerido || "—").slice(0, 4).toUpperCase()}</span></td>
             <td class="num"><span class="win-pill" style="background:${pillBg};color:${pillCol}">${pillTxt}</span></td>
             <td class="num"><button type="button" class="btn-mini-jump" data-jump-sec="${props.seccion}">Mapa</button></td>
           </tr>`;
@@ -1130,6 +1143,9 @@
       "MARGEN_VOTOS",
       "MARGEN_PCT",
       "PRIORIDAD_ESTRATEGICA",
+      "PRIORIDAD_DIGITAL",
+      "PRIORIDAD_TERRITORIAL",
+      "CANAL_SUGERIDO",
       "MORENA_ANA_AYALA",
       "PAN_PRI_PRD_BRENDA_LATIGO",
       "PAN_SOLO",
@@ -1166,6 +1182,9 @@
           m.margen_votos,
           m.margen_pct,
           p.indice_prioridad,
+          p.prioridad_digital || 0,
+          p.prioridad_territorial || 0,
+          esc(p.canal_sugerido || ""),
           v.morena,
           v.oposicion,
           v.pan,

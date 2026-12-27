@@ -1102,6 +1102,24 @@ def build_all() -> None:
         pob18_sec = inegi_sec.get("pob_18_mas", 0)
         inegi_sec["razon_ln_pob18"] = round(ln / pob18_sec, 2) if pob18_sec > 0 else 0.0
 
+        if inegi_sec.get("disponible"):
+            net_f = min(1.0, inegi_sec.get("pct_internet", 0.0) / 100.0)
+            jov_f = min(1.0, inegi_sec.get("pct_18_24", 0.0) / 24.0)
+            may_f = min(1.0, inegi_sec.get("pct_60_mas", 0.0) / 32.0)
+            edu_f = min(1.0, inegi_sec.get("graproes", 0.0) / 14.0)
+            prio_digital = round((0.35 * net_f + 0.25 * jov_f + 0.15 * edu_f + 0.15 * abst_factor + 0.10 * size_factor) * 100.0, 1)
+            prio_territorial = round((0.35 * (1.0 - net_f) + 0.25 * may_f + 0.20 * comp_factor + 0.20 * size_factor) * 100.0, 1)
+            if inegi_sec.get("pct_internet", 0.0) >= 72.0 and inegi_sec.get("pct_18_24", 0.0) >= 16.0:
+                canal_sug = "Digital"
+            elif inegi_sec.get("pct_internet", 0.0) < 60.0 or inegi_sec.get("pct_60_mas", 0.0) >= 22.0:
+                canal_sug = "Territorial"
+            else:
+                canal_sug = "Híbrido"
+        else:
+            prio_digital = 0.0
+            prio_territorial = 0.0
+            canal_sug = "Sin dato"
+
         props = {
             "seccion": sec,
             "municipio": mun_nom,
@@ -1114,6 +1132,9 @@ def build_all() -> None:
             "lista_nominal": ln,
             "peso_padron_pct": peso_padron_pct,
             "inegi_2020": inegi_sec,
+            "prioridad_digital": prio_digital,
+            "prioridad_territorial": prio_territorial,
+            "canal_sugerido": canal_sug,
             "casillas_total": comp["casillas"],
             "casillas_anuladas": edata["casillas_anuladas"],
             "casillas_anuladas_codigos": edata["casillas_anuladas_codigos"],

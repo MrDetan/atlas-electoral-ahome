@@ -95,6 +95,9 @@
             <button type="button" class="layer-pill" data-layer="participacion">Participación</button>
             <button type="button" class="layer-pill" data-layer="fuerza">Por Partido</button>
             <button type="button" class="layer-pill" data-layer="padron">Padrón</button>
+            <button type="button" class="layer-pill" data-layer="edad_joven">Jóvenes 18-24</button>
+            <button type="button" class="layer-pill" data-layer="edad_mayor">Adultos 60+</button>
+            <button type="button" class="layer-pill" data-layer="crecimiento">Expansión '20-'24</button>
           </div>
 
           <div class="map-controls-right">
@@ -229,6 +232,11 @@
                 <div id="sec-bars" class="bars-stack"></div>
               </div>
 
+              <div class="section-block" id="sec-inegi-block">
+                <h3>Perfil INEGI 2020</h3>
+                <div id="sec-inegi-content" class="inegi-card"></div>
+              </div>
+
               <div class="section-block">
                 <h3>Actas por Casilla</h3>
                 <div class="casillas-table-wrap">
@@ -361,6 +369,30 @@
                 </tr>
               </thead>
               <tbody id="tablero-segments-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="block-title-row">
+            <h3>Por Perfil Etario (Censo INEGI 2020)</h3>
+            <span class="small-note">Cruce espacial: manzanas urbanas + localidades ITER dentro de cada sección</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Perfil (Pob. 18+)</th>
+                  <th class="num">Secc.</th>
+                  <th class="num">Pob. 18+ (2020)</th>
+                  <th class="num">Padrón 2024</th>
+                  <th class="num">Part. 2024</th>
+                  <th class="num">Ana Ayala (MOR)</th>
+                  <th class="num">PAN-PRI-PRD</th>
+                  <th class="num">Ventaja</th>
+                </tr>
+              </thead>
+              <tbody id="tablero-inegi-tbody"></tbody>
             </table>
           </div>
         </div>

@@ -1,5 +1,5 @@
 {
-  "generado_utc": "2026-12-17 22:34:58 UTC",
+  "generado_utc": "2026-12-27 00:52:21 UTC",
   "estado_verificacion": "CUADRE EXACTO 100.00% CONTRA INE (0 VOTOS DE DIFERENCIA)",
   "actas_totales": 731,
   "secciones_territoriales": 484,
@@ -130,6 +130,36 @@
       "url": "https://computos2024.ine.mx/diputaciones/detalle/entidad/25/distrito/2/candidatura",
       "archivo_local": "",
       "descripcion": "Consulta pública interactiva del INE para el 02 Consejo Distrital en Sinaloa (Los Mochis)."
+    },
+    {
+      "titulo": "Censo de Población y Vivienda 2020 — AGEB y Manzana Urbana Sinaloa (ZIP/CSV)",
+      "institucion": "INEGI",
+      "dominio": "www.inegi.org.mx",
+      "url": "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/ageb_manzana/ageb_mza_urbana_25_cpv2020_csv.zip",
+      "archivo_local": "ageb_mza_urbana_25_cpv2020_csv.zip",
+      "descripcion": "Resultados censales 2020 a nivel manzana urbana (edad, escolaridad, empleo, vivienda e internet) agregados por centroide a sección electoral.",
+      "bytes": 6881413,
+      "sha256": "d775b04bea42c80d3682cbf498ffe7126daa0850abdf2532098bcc2ca808092d"
+    },
+    {
+      "titulo": "Censo de Población y Vivienda 2020 — ITER Localidades Sinaloa (ZIP/CSV)",
+      "institucion": "INEGI",
+      "dominio": "www.inegi.org.mx",
+      "url": "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/iter/iter_25_cpv2020_csv.zip",
+      "archivo_local": "iter_25_cpv2020_csv.zip",
+      "descripcion": "Principales resultados por localidad rural y urbana de Sinaloa 2020 con coordenadas geográficas oficiales.",
+      "bytes": 974546,
+      "sha256": "d44554d779f72d0fc00745ff70e5d11e141761d0d530abe0c960686952ce0e89"
+    },
+    {
+      "titulo": "Marco Geoestadístico Censo 2020 — Cartografía de Manzanas Sinaloa (ZIP/SHP)",
+      "institucion": "INEGI",
+      "dominio": "www.inegi.org.mx",
+      "url": "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/25_sinaloa.zip",
+      "archivo_local": "marco_geo_2020_25_sinaloa.zip",
+      "descripcion": "Polígonos oficiales de manzanas urbanas 2020 de Sinaloa para asignación espacial exacta a secciones electorales.",
+      "bytes": 71905470,
+      "sha256": "e1f69f82e34344e9a6e2358ed4acd4ce8c19cad7cb7708488676521b5327c6fd"
     }
   ]
 }

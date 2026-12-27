@@ -160,6 +160,21 @@
       }
       case "padron":
         return pickRampColor(props.lista_nominal, [400, 700, 1000, 1400], ["#F1F5F9", "#CBD5E1", "#94A3B8", "#475569", "#0F172A"]);
+      case "edad_joven": {
+        const in20 = props.inegi_2020 || {};
+        if (!in20.disponible) return "#334155";
+        return pickRampColor(in20.pct_18_24, [13, 15.5, 18, 21], ["#FEF9C3", "#FDE047", "#F59E0B", "#D97706", "#92400E"]);
+      }
+      case "edad_mayor": {
+        const in20 = props.inegi_2020 || {};
+        if (!in20.disponible) return "#334155";
+        return pickRampColor(in20.pct_60_mas, [14, 19, 24, 29], ["#E0E7FF", "#A5B4FC", "#6366F1", "#4338CA", "#312E81"]);
+      }
+      case "crecimiento": {
+        const in20 = props.inegi_2020 || {};
+        if (!in20.disponible || !in20.razon_ln_pob18) return "#334155";
+        return pickRampColor(in20.razon_ln_pob18, [0.95, 1.05, 1.15, 1.3], ["#E2E8F0", "#BAE6FD", "#38BDF8", "#0284C7", "#0369A1"]);
+      }
       default:
         return "#64748B";
     }
@@ -246,6 +261,18 @@
     } else if (state.layer === "padron") {
       metricLabel = "Lista Nominal";
       metricVal = `${fmtInt.format(props.lista_nominal)} elect.`;
+    } else if (state.layer === "edad_joven") {
+      const in20 = props.inegi_2020 || {};
+      metricLabel = "Jóvenes 18–24";
+      metricVal = in20.disponible ? `${in20.pct_18_24.toFixed(1)}% (${fmtInt.format(in20.pob_18_24)} hab.)` : "Sin dato";
+    } else if (state.layer === "edad_mayor") {
+      const in20 = props.inegi_2020 || {};
+      metricLabel = "Adultos 60+";
+      metricVal = in20.disponible ? `${in20.pct_60_mas.toFixed(1)}% (${fmtInt.format(in20.pob_60_mas)} hab.)` : "Sin dato";
+    } else if (state.layer === "crecimiento") {
+      const in20 = props.inegi_2020 || {};
+      metricLabel = "Expansión LN '24 / Pob18+ '20";
+      metricVal = in20.disponible && in20.razon_ln_pob18 ? `${in20.razon_ln_pob18.toFixed(2)}x` : "Sin dato";
     }
 
     return `
@@ -334,6 +361,36 @@
         ["#475569", "1,000 – 1,399"],
         ["#94A3B8", "700 – 999"],
         ["#CBD5E1", "< 700"],
+      ];
+    } else if (state.layer === "edad_joven") {
+      title = "Jóvenes 18–24 (INEGI 2020)";
+      sub = "% sobre población 18+";
+      rows = [
+        ["#92400E", "≥ 21%"],
+        ["#D97706", "18% – 21%"],
+        ["#F59E0B", "15.5% – 18%"],
+        ["#FDE047", "13% – 15.5%"],
+        ["#FEF9C3", "< 13%"],
+      ];
+    } else if (state.layer === "edad_mayor") {
+      title = "Adultos 60+ (INEGI 2020)";
+      sub = "% sobre población 18+";
+      rows = [
+        ["#312E81", "≥ 29%"],
+        ["#4338CA", "24% – 29%"],
+        ["#6366F1", "19% – 24%"],
+        ["#A5B4FC", "14% – 19%"],
+        ["#E0E7FF", "< 14%"],
+      ];
+    } else if (state.layer === "crecimiento") {
+      title = "Expansión Urbana ('20–'24)";
+      sub = "Razón Lista Nominal '24 / Pob18+ '20";
+      rows = [
+        ["#0369A1", "Alta expansión (≥ 1.30x)"],
+        ["#0284C7", "Crecimiento (1.15 – 1.30x)"],
+        ["#38BDF8", "Moderado (1.05 – 1.15x)"],
+        ["#BAE6FD", "Estable (0.95 – 1.05x)"],
+        ["#E2E8F0", "Contracción (< 0.95x)"],
       ];
     }
 
@@ -578,6 +635,51 @@
           </tr>`;
       })
       .join("");
+
+    const inegiTbody = document.getElementById("tablero-inegi-tbody");
+    if (inegiTbody) {
+      const profiles = [
+        { label: "Joven (≥ 17.5% de 18–24 años)", key: "Joven" },
+        { label: "Mixta", key: "Mixta" },
+        { label: "Adulta mayor (≥ 19% de 60+ años)", key: "Adulta mayor" },
+      ];
+      inegiTbody.innerHTML = profiles
+        .map((prof) => {
+          let secs = 0, pob18 = 0, ln = 0, tot = 0, mor = 0, opo = 0, terr = 0;
+          for (const f of state.geojson.features) {
+            const p = f.properties;
+            const in20 = p.inegi_2020 || {};
+            if (!in20.disponible || in20.perfil_edad !== prof.key) continue;
+            const m = getActiveMetrics(p);
+            secs += 1;
+            pob18 += in20.pob_18_mas || 0;
+            ln += p.lista_nominal;
+            tot += m.votos.total;
+            mor += m.votos.morena;
+            opo += m.votos.oposicion;
+            terr += Math.max(0, m.votos.total - (p.votos_especiales || 0));
+          }
+          const part = ln > 0 ? Math.min(100, (terr / ln) * 100) : 0;
+          const morPct = tot > 0 ? (mor / tot) * 100 : 0;
+          const opoPct = tot > 0 ? (opo / tot) * 100 : 0;
+          const diff = mor - opo;
+          const diffPct = tot > 0 ? (diff / tot) * 100 : 0;
+          const diffColor = diff >= 0 ? "#FDA4AF" : "#93C5FD";
+          const sign = diff >= 0 ? "+" : "";
+          return `
+            <tr>
+              <td><strong>${prof.label}</strong></td>
+              <td class="num">${secs}</td>
+              <td class="num">${fmtInt.format(pob18)}</td>
+              <td class="num">${fmtInt.format(ln)}</td>
+              <td class="num">${part.toFixed(1)}%</td>
+              <td class="num">${morPct.toFixed(1)}%</td>
+              <td class="num">${opoPct.toFixed(1)}%</td>
+              <td class="num" style="color:${diffColor}"><strong>${sign}${diffPct.toFixed(1)}%</strong></td>
+            </tr>`;
+        })
+        .join("");
+    }
   }
 
   function renderSectionDetail(secId) {
@@ -681,6 +783,37 @@
       }%</span>
         </div>
       </div>`;
+
+    const inegiEl = document.getElementById("sec-inegi-content");
+    if (inegiEl) {
+      const in20 = props.inegi_2020 || {};
+      if (!in20.disponible) {
+        inegiEl.innerHTML = `<p class="inegi-empty">Sin cobertura censal directa en Censo 2020 (${in20.fuente_tipo || "Sin dato"}).</p>`;
+      } else {
+        const badgeCls = in20.perfil_edad === "Joven" ? "joven" : in20.perfil_edad === "Adulta mayor" ? "mayor" : "mixta";
+        inegiEl.innerHTML = `
+          <div class="inegi-head">
+            <span class="inegi-badge ${badgeCls}">${in20.perfil_edad}</span>
+            <span class="inegi-source">${in20.fuente_tipo} · ${fmtInt.format(in20.pob_tot)} hab.</span>
+          </div>
+          <div class="inegi-age-bar" title="Distribución de población 18+ (Censo 2020)">
+            <span class="inegi-age-seg seg-18" style="width:${in20.pct_18_24}%"></span>
+            <span class="inegi-age-seg seg-25" style="width:${in20.pct_25_59}%"></span>
+            <span class="inegi-age-seg seg-60" style="width:${in20.pct_60_mas}%"></span>
+          </div>
+          <div class="inegi-age-legend">
+            <span><i style="background:#F59E0B"></i>18–24: <strong>${in20.pct_18_24.toFixed(1)}%</strong></span>
+            <span><i style="background:#64748B"></i>25–59: <strong>${in20.pct_25_59.toFixed(1)}%</strong></span>
+            <span><i style="background:#6366F1"></i>60+: <strong>${in20.pct_60_mas.toFixed(1)}%</strong></span>
+          </div>
+          <div class="inegi-grid">
+            <div class="inegi-cell"><span>Escolaridad</span><strong>${in20.graproes.toFixed(1)} años</strong></div>
+            <div class="inegi-cell"><span>Internet</span><strong>${in20.pct_internet.toFixed(1)}%</strong></div>
+            <div class="inegi-cell"><span>Automóvil</span><strong>${in20.pct_auto.toFixed(1)}%</strong></div>
+            <div class="inegi-cell"><span>LN'24 / Pob18+</span><strong>${in20.razon_ln_pob18.toFixed(2)}x</strong></div>
+          </div>`;
+      }
+    }
 
     const casList = props.casillas_detalle || [];
     document.getElementById("sec-casillas-tbody").innerHTML = casList

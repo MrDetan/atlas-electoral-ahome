@@ -114,6 +114,30 @@ OFFICIAL_DOCUMENTS = [
         "archivo_local": "",
         "descripcion": "Consulta pública interactiva del INE para el 02 Consejo Distrital en Sinaloa (Los Mochis).",
     },
+    {
+        "titulo": "Censo de Población y Vivienda 2020 — AGEB y Manzana Urbana Sinaloa (ZIP/CSV)",
+        "institucion": "INEGI",
+        "dominio": "www.inegi.org.mx",
+        "url": "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/ageb_manzana/ageb_mza_urbana_25_cpv2020_csv.zip",
+        "archivo_local": "ageb_mza_urbana_25_cpv2020_csv.zip",
+        "descripcion": "Resultados censales 2020 a nivel manzana urbana (edad, escolaridad, empleo, vivienda e internet) agregados por centroide a sección electoral.",
+    },
+    {
+        "titulo": "Censo de Población y Vivienda 2020 — ITER Localidades Sinaloa (ZIP/CSV)",
+        "institucion": "INEGI",
+        "dominio": "www.inegi.org.mx",
+        "url": "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/iter/iter_25_cpv2020_csv.zip",
+        "archivo_local": "iter_25_cpv2020_csv.zip",
+        "descripcion": "Principales resultados por localidad rural y urbana de Sinaloa 2020 con coordenadas geográficas oficiales.",
+    },
+    {
+        "titulo": "Marco Geoestadístico Censo 2020 — Cartografía de Manzanas Sinaloa (ZIP/SHP)",
+        "institucion": "INEGI",
+        "dominio": "www.inegi.org.mx",
+        "url": "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/25_sinaloa.zip",
+        "archivo_local": "marco_geo_2020_25_sinaloa.zip",
+        "descripcion": "Polígonos oficiales de manzanas urbanas 2020 de Sinaloa para asignación espacial exacta a secciones electorales.",
+    },
 ]
 
 
@@ -121,9 +145,267 @@ def _int(val: Any) -> int:
     if val is None:
         return 0
     s = str(val).strip()
-    if not s or s in {"-", "\\N", "NA", "N/A"}:
+    if not s or s in {"-", "\\N", "NA", "N/A", "*"}:
         return 0
     return int(float(s))
+
+
+def _float(val: Any) -> float:
+    if val is None:
+        return 0.0
+    s = str(val).strip()
+    if not s or s in {"-", "\\N", "NA", "N/A", "*"}:
+        return 0.0
+    return float(s)
+
+
+def _point_in_ring(x: float, y: float, ring: list[list[float]]) -> bool:
+    inside = False
+    for i in range(len(ring) - 1):
+        x1, y1 = ring[i]
+        x2, y2 = ring[i + 1]
+        if (y1 > y) != (y2 > y):
+            xint = (x2 - x1) * (y - y1) / (y2 - y1 + 1e-18) + x1
+            if x < xint:
+                inside = not inside
+    return inside
+
+
+def _dms_to_dd(s: str) -> float | None:
+    m = re.match(r"(\d+)°(\d+)'([\d.]+)\"\s*([NSWE])", (s or "").strip())
+    if not m:
+        return None
+    val = float(m.group(1)) + float(m.group(2)) / 60.0 + float(m.group(3)) / 3600.0
+    return -val if m.group(4) in ("S", "W") else val
+
+
+def build_inegi_2020_by_section(sec_wgs_geoms: dict[int, dict[str, Any]]) -> tuple[dict[int, dict[str, Any]], dict[str, Any]]:
+    """Agrega manzanas urbanas y localidades rurales (INEGI Censo 2020) dentro de cada sección electoral."""
+    mza_zip = RAW_DIR / "ageb_mza_urbana_25_cpv2020_csv.zip"
+    iter_zip = RAW_DIR / "iter_25_cpv2020_csv.zip"
+    mg_zip = RAW_DIR / "marco_geo_2020_25_sinaloa.zip"
+    if not (mza_zip.exists() and iter_zip.exists() and mg_zip.exists()):
+        return {}, {"disponible": False}
+
+    sec_polys = []
+    for sec, geom in sec_wgs_geoms.items():
+        polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+        rings = []
+        minx = miny = 1e9
+        maxx = maxy = -1e9
+        for poly in polys:
+            outer = poly[0]
+            holes = poly[1:]
+            for x, y in outer:
+                if x < minx:
+                    minx = x
+                if x > maxx:
+                    maxx = x
+                if y < miny:
+                    miny = y
+                if y > maxy:
+                    maxy = y
+            rings.append((outer, holes))
+        sec_polys.append((sec, minx, miny, maxx, maxy, rings))
+
+    def find_section(x: float, y: float) -> int | None:
+        for sec, minx, miny, maxx, maxy, rings in sec_polys:
+            if minx <= x <= maxx and miny <= y <= maxy:
+                for outer, holes in rings:
+                    if _point_in_ring(x, y, outer) and not any(_point_in_ring(x, y, h) for h in holes):
+                        return sec
+        return None
+
+    mza_rows: dict[str, dict[str, str]] = {}
+    with zipfile.ZipFile(mza_zip) as z:
+        csv_name = [n for n in z.namelist() if "conjunto_de_datos" in n and n.endswith(".csv")][0]
+        with z.open(csv_name) as f:
+            for row in csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig")):
+                mun = row["MUN"].zfill(3)
+                if mun not in ("001", "011"):
+                    continue
+                loc = row["LOC"].zfill(4)
+                mza = row["MZA"].zfill(3)
+                if loc == "0000" or mza == "000":
+                    continue
+                cvegeo = f"25{mun}{loc}{row['AGEB'].zfill(4)}{mza}"
+                mza_rows[cvegeo] = row
+
+    def empty_acc() -> dict[str, float]:
+        return {
+            "pob_tot": 0.0,
+            "pob_18_mas": 0.0,
+            "pob_18_24": 0.0,
+            "pob_60_mas": 0.0,
+            "p_15_mas": 0.0,
+            "graproes_num": 0.0,
+            "p_12_mas": 0.0,
+            "pea": 0.0,
+            "p_5_mas": 0.0,
+            "presoe15": 0.0,
+            "phog_ind": 0.0,
+            "viv_hab": 0.0,
+            "vph_inter": 0.0,
+            "vph_autom": 0.0,
+            "vph_cel": 0.0,
+            "mzas": 0,
+            "locs": 0,
+        }
+
+    acc: dict[int, dict[str, float]] = {}
+    urban_locs_covered: set[tuple[str, str]] = set()
+
+    def add_row(sec: int, row: dict[str, str], is_mza: bool) -> None:
+        st = acc.setdefault(sec, empty_acc())
+        st["pob_tot"] += _int(row.get("POBTOT"))
+        st["pob_18_mas"] += _int(row.get("P_18YMAS"))
+        st["pob_18_24"] += _int(row.get("P_18A24"))
+        st["pob_60_mas"] += _int(row.get("P_60YMAS"))
+        p15 = _int(row.get("P_15YMAS"))
+        gp = _float(row.get("GRAPROES"))
+        if p15 > 0 and gp > 0:
+            st["p_15_mas"] += p15
+            st["graproes_num"] += gp * p15
+        st["p_12_mas"] += _int(row.get("P_12YMAS"))
+        st["pea"] += _int(row.get("PEA"))
+        st["p_5_mas"] += _int(row.get("P_5YMAS"))
+        st["presoe15"] += _int(row.get("PRESOE15"))
+        st["phog_ind"] += _int(row.get("PHOG_IND"))
+        st["viv_hab"] += _int(row.get("TVIVPARHAB"))
+        st["vph_inter"] += _int(row.get("VPH_INTER"))
+        st["vph_autom"] += _int(row.get("VPH_AUTOM"))
+        st["vph_cel"] += _int(row.get("VPH_CEL"))
+        if is_mza:
+            st["mzas"] += 1
+        else:
+            st["locs"] += 1
+
+    with zipfile.ZipFile(mg_zip) as z:
+        prj = z.read("conjunto_de_datos/25m.prj").decode("utf-8", errors="ignore")
+        tr = Transformer.from_crs(prj, "EPSG:4326", always_xy=True)
+        sf = shapefile.Reader(
+            shp=z.open("conjunto_de_datos/25m.shp"),
+            dbf=z.open("conjunto_de_datos/25m.dbf"),
+            shx=z.open("conjunto_de_datos/25m.shx"),
+            encoding="latin1",
+        )
+        for sr in sf.iterShapeRecords():
+            rec = sr.record.as_dict()
+            if rec["CVE_MUN"] not in ("001", "011"):
+                continue
+            cvegeo = rec["CVEGEO"]
+            if cvegeo not in mza_rows:
+                continue
+            bbox = sr.shape.bbox
+            cx, cy = tr.transform((bbox[0] + bbox[2]) / 2.0, (bbox[1] + bbox[3]) / 2.0)
+            sec = find_section(cx, cy)
+            if sec is not None:
+                urban_locs_covered.add((rec["CVE_MUN"], rec["CVE_LOC"]))
+                add_row(sec, mza_rows[cvegeo], is_mza=True)
+
+    ahome_iter_total = 0
+    with zipfile.ZipFile(iter_zip) as z:
+        csv_name = [n for n in z.namelist() if "conjunto_de_datos" in n and n.endswith(".csv")][0]
+        with z.open(csv_name) as f:
+            for row in csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig")):
+                mun = row["MUN"].zfill(3)
+                loc = row["LOC"].zfill(4)
+                if mun == "001" and loc == "0000":
+                    ahome_iter_total = _int(row.get("POBTOT"))
+                if mun not in ("001", "011") or loc in ("0000", "9998", "9999"):
+                    continue
+                if (mun, loc) in urban_locs_covered:
+                    continue
+                lat = _dms_to_dd(row.get("LATITUD", ""))
+                lon = _dms_to_dd(row.get("LONGITUD", ""))
+                if lat is None or lon is None:
+                    continue
+                sec = find_section(lon, lat)
+                if sec is not None:
+                    add_row(sec, row, is_mza=False)
+
+    out: dict[int, dict[str, Any]] = {}
+    for sec in sec_wgs_geoms:
+        st = acc.get(sec)
+        if not st or st["pob_tot"] <= 0:
+            out[sec] = {
+                "disponible": False,
+                "pob_tot": 0,
+                "pob_18_mas": 0,
+                "pob_18_24": 0,
+                "pob_25_59": 0,
+                "pob_60_mas": 0,
+                "pct_18_24": 0.0,
+                "pct_25_59": 0.0,
+                "pct_60_mas": 0.0,
+                "perfil_edad": "Sin dato",
+                "graproes": 0.0,
+                "pea_pct": 0.0,
+                "viv_hab": 0,
+                "pct_internet": 0.0,
+                "pct_auto": 0.0,
+                "pct_celular": 0.0,
+                "pct_migracion_2015": 0.0,
+                "pct_hog_ind": 0.0,
+                "manzanas_censales": 0,
+                "localidades_iter": 0,
+                "fuente_tipo": "Sin cobertura censal",
+            }
+            continue
+        p18 = int(st["pob_18_mas"])
+        p18_24 = int(st["pob_18_24"])
+        p60 = int(st["pob_60_mas"])
+        p25_59 = max(0, p18 - p18_24 - p60)
+        pct_18_24 = round(p18_24 / p18 * 100.0, 2) if p18 > 0 else 0.0
+        pct_60_mas = round(p60 / p18 * 100.0, 2) if p18 > 0 else 0.0
+        pct_25_59 = round(max(0.0, 100.0 - pct_18_24 - pct_60_mas), 2) if p18 > 0 else 0.0
+        if pct_18_24 >= 17.5:
+            perfil = "Joven"
+        elif pct_60_mas >= 19.0:
+            perfil = "Adulta mayor"
+        else:
+            perfil = "Mixta"
+        viv = int(st["viv_hab"])
+        if st["mzas"] > 0 and st["locs"] > 0:
+            ftipo = "Mixto (Manzanas + ITER)"
+        elif st["mzas"] > 0:
+            ftipo = "Manzanas urbanas"
+        else:
+            ftipo = "Localidades rurales (ITER)"
+        out[sec] = {
+            "disponible": True,
+            "pob_tot": int(st["pob_tot"]),
+            "pob_18_mas": p18,
+            "pob_18_24": p18_24,
+            "pob_25_59": p25_59,
+            "pob_60_mas": p60,
+            "pct_18_24": pct_18_24,
+            "pct_25_59": pct_25_59,
+            "pct_60_mas": pct_60_mas,
+            "perfil_edad": perfil,
+            "graproes": round(st["graproes_num"] / st["p_15_mas"], 2) if st["p_15_mas"] > 0 else 0.0,
+            "pea_pct": round(st["pea"] / st["p_12_mas"] * 100.0, 2) if st["p_12_mas"] > 0 else 0.0,
+            "viv_hab": viv,
+            "pct_internet": round(st["vph_inter"] / viv * 100.0, 2) if viv > 0 else 0.0,
+            "pct_auto": round(st["vph_autom"] / viv * 100.0, 2) if viv > 0 else 0.0,
+            "pct_celular": round(st["vph_cel"] / viv * 100.0, 2) if viv > 0 else 0.0,
+            "pct_migracion_2015": round(st["presoe15"] / st["p_5_mas"] * 100.0, 2) if st["p_5_mas"] > 0 else 0.0,
+            "pct_hog_ind": round(st["phog_ind"] / st["pob_tot"] * 100.0, 2) if st["pob_tot"] > 0 else 0.0,
+            "manzanas_censales": int(st["mzas"]),
+            "localidades_iter": int(st["locs"]),
+            "fuente_tipo": ftipo,
+        }
+
+    meta = {
+        "disponible": True,
+        "secciones_con_dato": sum(1 for v in out.values() if v["disponible"]),
+        "secciones_sin_dato": sum(1 for v in out.values() if not v["disponible"]),
+        "pob_tot_distrito": sum(v["pob_tot"] for v in out.values()),
+        "pob_18_mas_distrito": sum(v["pob_18_mas"] for v in out.values()),
+        "viv_hab_distrito": sum(v["viv_hab"] for v in out.values()),
+        "pob_tot_ahome_iter_oficial": ahome_iter_total,
+    }
+    return out, meta
 
 
 def _clean_ine_token(val: str) -> str:
@@ -777,14 +1059,22 @@ def build_all() -> None:
     total_ln_distrito = sum(ine_cat.get(s, {}).get("lista_nominal", 0) for s in elec_by_sec)
     max_ln_sec = max((ine_cat.get(s, {}).get("lista_nominal", 0) for s in elec_by_sec), default=1)
 
-    features: list[dict[str, Any]] = []
+    sec_wgs_geoms: dict[int, dict[str, Any]] = {}
+    sec_spatial_meta: dict[int, tuple[list[float], list[float]]] = {}
     for sec in sorted(elec_by_sec.keys()):
         if sec not in utm_geoms:
             raise RuntimeError(f"Sección {sec} del Distrito Federal 02 sin geometría cartográfica.")
-
         wgs_coords = _transform_coords(utm_geoms[sec]["coordinates"], transformer)
         wgs_geo = {"type": utm_geoms[sec]["type"], "coordinates": wgs_coords}
-        centroid, bbox = _compute_bounds_and_centroid(wgs_geo)
+        sec_wgs_geoms[sec] = wgs_geo
+        sec_spatial_meta[sec] = _compute_bounds_and_centroid(wgs_geo)
+
+    inegi_by_sec, inegi_meta = build_inegi_2020_by_section(sec_wgs_geoms)
+
+    features: list[dict[str, Any]] = []
+    for sec in sorted(elec_by_sec.keys()):
+        wgs_geo = sec_wgs_geoms[sec]
+        centroid, bbox = sec_spatial_meta[sec]
 
         edata = elec_by_sec[sec]
         cat_info = ine_cat.get(sec, {})
@@ -808,6 +1098,10 @@ def build_all() -> None:
         prioridad_score = round((0.45 * comp_factor + 0.35 * abst_factor + 0.20 * size_factor) * 100.0, 1)
         peso_padron_pct = round((ln / total_ln_distrito * 100.0), 3) if total_ln_distrito > 0 else 0.0
 
+        inegi_sec = dict(inegi_by_sec.get(sec, {"disponible": False}))
+        pob18_sec = inegi_sec.get("pob_18_mas", 0)
+        inegi_sec["razon_ln_pob18"] = round(ln / pob18_sec, 2) if pob18_sec > 0 else 0.0
+
         props = {
             "seccion": sec,
             "municipio": mun_nom,
@@ -819,6 +1113,7 @@ def build_all() -> None:
             "referencia": enc_info.get("referencia", ""),
             "lista_nominal": ln,
             "peso_padron_pct": peso_padron_pct,
+            "inegi_2020": inegi_sec,
             "casillas_total": comp["casillas"],
             "casillas_anuladas": edata["casillas_anuladas"],
             "casillas_anuladas_codigos": edata["casillas_anuladas_codigos"],
@@ -890,6 +1185,35 @@ def build_all() -> None:
     auditoria_path = OUT_DIR / "auditoria_fuentes_2024.json"
     auditoria_path.write_text(json.dumps(auditoria_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    perfil_resumen: dict[str, dict[str, Any]] = {}
+    for feat in features:
+        p = feat["properties"]
+        in20 = p.get("inegi_2020", {})
+        if not in20.get("disponible"):
+            continue
+        perf = in20.get("perfil_edad", "Mixta")
+        b = perfil_resumen.setdefault(perf, {
+            "secciones": 0, "lista_nominal": 0, "votos_terr": 0,
+            "morena": 0, "oposicion": 0, "mc": 0,
+            "pob_tot": 0, "pob_18_mas": 0, "viv_hab": 0,
+        })
+        b["secciones"] += 1
+        b["lista_nominal"] += p["lista_nominal"]
+        b["votos_terr"] += p["votos"]["total"] - p["votos_especiales"]
+        b["morena"] += p["votos"]["morena"]
+        b["oposicion"] += p["votos"]["oposicion"]
+        b["mc"] += p["votos"]["mc"]
+        b["pob_tot"] += in20["pob_tot"]
+        b["pob_18_mas"] += in20["pob_18_mas"]
+        b["viv_hab"] += in20["viv_hab"]
+    for perf, b in perfil_resumen.items():
+        tot_v = sum(f["properties"]["votos"]["total"] for f in features if f["properties"].get("inegi_2020", {}).get("perfil_edad") == perf)
+        b["participacion_pct"] = round(b["votos_terr"] / b["lista_nominal"] * 100.0, 2) if b["lista_nominal"] > 0 else 0.0
+        b["pct_morena"] = round(b["morena"] / tot_v * 100.0, 2) if tot_v > 0 else 0.0
+        b["pct_oposicion"] = round(b["oposicion"] / tot_v * 100.0, 2) if tot_v > 0 else 0.0
+        b["pct_mc"] = round(b["mc"] / tot_v * 100.0, 2) if tot_v > 0 else 0.0
+    inegi_meta["por_perfil_edad"] = perfil_resumen
+
     resumen = {
         "distrito_federal": "02 Distrito Electoral Federal (Los Mochis)",
         "estado": "Sinaloa",
@@ -912,6 +1236,7 @@ def build_all() -> None:
         "candidaturas": CANDIDATES_META,
         "totales_computo_oficial": tot_computo,
         "totales_post_tepjf": tot_post_tepjf,
+        "inegi_2020_resumen": inegi_meta,
         "auditoria": auditoria_manifest,
     }
 

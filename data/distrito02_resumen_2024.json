@@ -106,8 +106,64 @@
     "total": 203565,
     "casillas": 730
   },
+  "inegi_2020_resumen": {
+    "disponible": true,
+    "secciones_con_dato": 464,
+    "secciones_sin_dato": 20,
+    "pob_tot_distrito": 459363,
+    "pob_18_mas_distrito": 323727,
+    "viv_hab_distrito": 133208,
+    "pob_tot_ahome_iter_oficial": 459310,
+    "por_perfil_edad": {
+      "Adulta mayor": {
+        "secciones": 281,
+        "lista_nominal": 126809,
+        "votos_terr": 75624,
+        "morena": 37421,
+        "oposicion": 23652,
+        "mc": 5832,
+        "pob_tot": 149713,
+        "pob_18_mas": 113787,
+        "viv_hab": 45442,
+        "participacion_pct": 59.64,
+        "pct_morena": 47.1,
+        "pct_oposicion": 29.77,
+        "pct_mc": 7.34
+      },
+      "Mixta": {
+        "secciones": 56,
+        "lista_nominal": 66235,
+        "votos_terr": 37553,
+        "morena": 18326,
+        "oposicion": 10369,
+        "mc": 3122,
+        "pob_tot": 91077,
+        "pob_18_mas": 60437,
+        "viv_hab": 26439,
+        "participacion_pct": 56.7,
+        "pct_morena": 48.8,
+        "pct_oposicion": 27.61,
+        "pct_mc": 8.31
+      },
+      "Joven": {
+        "secciones": 127,
+        "lista_nominal": 153288,
+        "votos_terr": 80821,
+        "morena": 43259,
+        "oposicion": 17730,
+        "mc": 6496,
+        "pob_tot": 218573,
+        "pob_18_mas": 149503,
+        "viv_hab": 61327,
+        "participacion_pct": 52.72,
+        "pct_morena": 53.52,
+        "pct_oposicion": 21.94,
+        "pct_mc": 8.04
+      }
+    }
+  },
   "auditoria": {
-    "generado_utc": "2026-12-17 22:34:58 UTC",
+    "generado_utc": "2026-12-27 00:52:21 UTC",
     "estado_verificacion": "CUADRE EXACTO 100.00% CONTRA INE (0 VOTOS DE DIFERENCIA)",
     "actas_totales": 731,
     "secciones_territoriales": 484,
@@ -238,6 +294,36 @@
         "url": "https://computos2024.ine.mx/diputaciones/detalle/entidad/25/distrito/2/candidatura",
         "archivo_local": "",
         "descripcion": "Consulta pública interactiva del INE para el 02 Consejo Distrital en Sinaloa (Los Mochis)."
+      },
+      {
+        "titulo": "Censo de Población y Vivienda 2020 — AGEB y Manzana Urbana Sinaloa (ZIP/CSV)",
+        "institucion": "INEGI",
+        "dominio": "www.inegi.org.mx",
+        "url": "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/ageb_manzana/ageb_mza_urbana_25_cpv2020_csv.zip",
+        "archivo_local": "ageb_mza_urbana_25_cpv2020_csv.zip",
+        "descripcion": "Resultados censales 2020 a nivel manzana urbana (edad, escolaridad, empleo, vivienda e internet) agregados por centroide a sección electoral.",
+        "bytes": 6881413,
+        "sha256": "d775b04bea42c80d3682cbf498ffe7126daa0850abdf2532098bcc2ca808092d"
+      },
+      {
+        "titulo": "Censo de Población y Vivienda 2020 — ITER Localidades Sinaloa (ZIP/CSV)",
+        "institucion": "INEGI",
+        "dominio": "www.inegi.org.mx",
+        "url": "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/iter/iter_25_cpv2020_csv.zip",
+        "archivo_local": "iter_25_cpv2020_csv.zip",
+        "descripcion": "Principales resultados por localidad rural y urbana de Sinaloa 2020 con coordenadas geográficas oficiales.",
+        "bytes": 974546,
+        "sha256": "d44554d779f72d0fc00745ff70e5d11e141761d0d530abe0c960686952ce0e89"
+      },
+      {
+        "titulo": "Marco Geoestadístico Censo 2020 — Cartografía de Manzanas Sinaloa (ZIP/SHP)",
+        "institucion": "INEGI",
+        "dominio": "www.inegi.org.mx",
+        "url": "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/25_sinaloa.zip",
+        "archivo_local": "marco_geo_2020_25_sinaloa.zip",
+        "descripcion": "Polígonos oficiales de manzanas urbanas 2020 de Sinaloa para asignación espacial exacta a secciones electorales.",
+        "bytes": 71905470,
+        "sha256": "e1f69f82e34344e9a6e2358ed4acd4ce8c19cad7cb7708488676521b5327c6fd"
       }
     ]
   }

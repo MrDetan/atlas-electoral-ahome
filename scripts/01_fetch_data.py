@@ -86,6 +86,30 @@ SOURCES = [
         "dest": "SECCION.prj",
         "verify_ssl": True,
     },
+    {
+        "id": "inegi_cpv2020_ageb_mza_25",
+        "institution": "INEGI Censo de Población y Vivienda 2020",
+        "name": "Principales resultados por AGEB y manzana urbana Sinaloa (ZIP/CSV)",
+        "url": "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/ageb_manzana/ageb_mza_urbana_25_cpv2020_csv.zip",
+        "dest": "ageb_mza_urbana_25_cpv2020_csv.zip",
+        "verify_ssl": True,
+    },
+    {
+        "id": "inegi_cpv2020_iter_25",
+        "institution": "INEGI Censo de Población y Vivienda 2020",
+        "name": "ITER Principales resultados por localidad Sinaloa (ZIP/CSV)",
+        "url": "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/iter/iter_25_cpv2020_csv.zip",
+        "dest": "iter_25_cpv2020_csv.zip",
+        "verify_ssl": True,
+    },
+    {
+        "id": "inegi_marcogeo_2020_25",
+        "institution": "INEGI Marco Geoestadístico Censo 2020",
+        "name": "Cartografía vectorial manzanas urbanas Sinaloa 2020 (ZIP/SHP)",
+        "url": "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/25_sinaloa.zip",
+        "dest": "marco_geo_2020_25_sinaloa.zip",
+        "verify_ssl": True,
+    },
 ]
 
 

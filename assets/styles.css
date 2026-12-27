@@ -2114,3 +2114,113 @@ body {
     font-size: 0.63rem;
   }
 }
+
+/* PERFIL INEGI 2020 EN FICHA DE SECCIÓN */
+.inegi-card {
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inegi-empty {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.inegi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.inegi-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid var(--border-strong);
+}
+
+.inegi-badge.joven {
+  background: rgba(245, 158, 11, 0.16);
+  color: #FCD34D;
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.inegi-badge.mayor {
+  background: rgba(99, 102, 241, 0.18);
+  color: #A5B4FC;
+  border-color: rgba(99, 102, 241, 0.5);
+}
+
+.inegi-badge.mixta {
+  background: rgba(148, 163, 184, 0.15);
+  color: #CBD5E1;
+}
+
+.inegi-source {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.inegi-age-bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-app);
+}
+
+.inegi-age-seg.seg-18 { background: #F59E0B; }
+.inegi-age-seg.seg-25 { background: #64748B; }
+.inegi-age-seg.seg-60 { background: #6366F1; }
+
+.inegi-age-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+.inegi-age-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+}
+
+.inegi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border-light);
+  border: 1px solid var(--border-light);
+}
+
+.inegi-cell {
+  background: var(--bg-app);
+  padding: 6px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+}
+
+.inegi-cell span {
+  color: var(--text-muted);
+}
+
+.inegi-cell strong {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}

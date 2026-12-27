@@ -758,6 +758,15 @@
         inegiEl.innerHTML = `<p class="inegi-empty">Sin cobertura censal directa en Censo 2020 (${in20.fuente_tipo || "Sin dato"}).</p>`;
       } else {
         const badgeCls = in20.perfil_edad === "Joven" ? "joven" : in20.perfil_edad === "Adulta mayor" ? "mayor" : "mixta";
+        const canal = props.canal_sugerido || "Sin dato";
+        let canalWhy = "";
+        if (canal === "Digital") {
+          canalWhy = `Alta conectividad (${in20.pct_internet.toFixed(0)}% internet) y peso joven (${in20.pct_18_24.toFixed(1)}% de 18–24): rinde más en pauta digital y activación.`;
+        } else if (canal === "Territorial") {
+          canalWhy = `Conviene contacto directo por brecha de internet (${in20.pct_internet.toFixed(0)}%) y peso de adultos 60+ (${in20.pct_60_mas.toFixed(1)}%).`;
+        } else if (canal === "Híbrido") {
+          canalWhy = `Equilibrio entre P. Digital (${(props.prioridad_digital || 0).toFixed(0)}) y P. Territorial (${(props.prioridad_territorial || 0).toFixed(0)}): combina apoyo digital (${in20.pct_internet.toFixed(0)}% internet) con brigadeo en tierra.`;
+        }
         inegiEl.innerHTML = `
           <div class="inegi-head">
             <span class="inegi-badge ${badgeCls}">${in20.perfil_edad}</span>
@@ -783,8 +792,9 @@
           </div>
           <div class="inegi-head" style="margin-top:2px">
             <span class="inegi-source">Canal sugerido:</span>
-            <strong style="font-size:0.72rem;color:var(--text-primary)">${props.canal_sugerido || "Sin dato"}</strong>
-          </div>`;
+            <strong style="font-size:0.72rem;color:var(--text-primary)">${canal}</strong>
+          </div>
+          ${canalWhy ? `<p class="inegi-why">${canalWhy}</p>` : ""}`;
       }
     }
 

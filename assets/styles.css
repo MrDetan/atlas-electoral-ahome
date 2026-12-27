@@ -2224,3 +2224,10 @@ body {
   font-family: var(--font-mono);
   color: var(--text-primary);
 }
+
+.inegi-why {
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}

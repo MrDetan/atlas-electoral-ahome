@@ -378,6 +378,30 @@
             <h3>Por Perfil Etario (Censo INEGI 2020)</h3>
             <span class="small-note">Cruce espacial: manzanas urbanas + localidades ITER dentro de cada sección</span>
           </div>
+          <details class="metrics-guide" style="margin-bottom:10px">
+            <summary class="metrics-guide-summary">
+              <span><i class="ph ph-info"></i> ¿Qué miden estos datos y cómo se presentan?</span>
+              <span class="guide-toggle-hint">Ver guía</span>
+            </summary>
+            <div class="metrics-guide-grid">
+              <div class="guide-cell">
+                <span class="guide-term">Perfiles de Edad (Pob. 18+)</span>
+                <p><strong>Joven:</strong> secciones con ≥ 17.5% de población entre 18 y 24 años. <strong>Adulta mayor:</strong> ≥ 19.0% de 60+ años. <strong>Mixta:</strong> secciones intermedias. La barra en la ficha divide el 100% de 18+ en 18–24 (ámbar), 25–59 (gris) y 60+ (índigo).</p>
+              </div>
+              <div class="guide-cell">
+                <span class="guide-term">Expansión ('20–'24)</span>
+                <p>Compara la <strong>Lista Nominal 2024</strong> contra la <strong>Población 18+ del Censo 2020</strong> (<code>LN<sub>24</sub> / Pob18+<sub>20</sub></code>). Valores mayores a <code>1.15x</code> revelan fraccionamientos nuevos o zonas de rápido crecimiento urbano.</p>
+              </div>
+              <div class="guide-cell">
+                <span class="guide-term">Escolaridad y Vivienda</span>
+                <p>En la ficha de cada sección se muestra la <strong>escolaridad promedio</strong> (años aprobados, ponderada por población de 15+) y el porcentaje de viviendas particulares habitadas con <strong>internet</strong> y <strong>automóvil</strong>.</p>
+              </div>
+              <div class="guide-cell">
+                <span class="guide-term">Cómo leerlo (Cuidado)</span>
+                <p>Cruza manzanas urbanas y localidades rurales por centroide dentro del polígono de cada sección (464/484 con dato). Mide <strong>tendencias territoriales</strong> de la sección, no el voto individual por edad.</p>
+              </div>
+            </div>
+          </details>
           <div class="data-table-wrap">
             <table class="data-table">
               <thead>
@@ -629,6 +653,13 @@
         <div class="panel-box">
           <h3>3. Documentos Gubernamentales (.mx) y SHA-256</h3>
           <div id="audit-docs-list" class="audit-docs-grid"></div>
+        </div>
+
+        <div class="panel-box">
+          <h3>4. Metodología y Cuadre Censal (INEGI Censo 2020)</h3>
+          <p class="helper-copy">
+            Cada manzana urbana (<code>ageb_mza_urbana_25_cpv2020_csv.zip</code> + Marco Geoestadístico <code>25m.shp</code>) se asigna por su centroide y cada localidad rural no cubierta por manzanas (<code>iter_25_cpv2020_csv.zip</code>) por sus coordenadas oficiales dentro del polígono de su sección electoral, sin prorrateos ni doble conteo. Cobertura directa en <strong>464 de 484 secciones</strong> (<strong>459,363 hab.</strong> totales frente a 459,310 hab. oficiales de Ahome en ITER, más las secciones de Juan José Ríos). Las 20 secciones sin polígono de manzana/ITER dentro muestran <em>Sin cobertura censal</em>.
+          </p>
         </div>
       </div>
     </section>

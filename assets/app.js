@@ -138,16 +138,6 @@
         }
         return (PARTY_INFO[m.ganador] && PARTY_INFO[m.ganador].color) || "#64748B";
       }
-      case "competitividad": {
-        const mg = m.margen_pct;
-        if (mg < 2.5) return "#991B1B";
-        if (mg < 5.0) return "#EA580C";
-        if (mg < 10.0) return "#F59E0B";
-        if (mg < 18.0) return "#FDE68A";
-        return "#E2E8F0";
-      }
-      case "prioridad":
-        return pickRampColor(props.indice_prioridad, [38, 50, 62, 72], ["#DCFCE7", "#86EFAC", "#10B981", "#047857", "#064E3B"]);
       case "abstencion":
         return pickRampColor(m.abstencion_pct, [36, 43, 50, 57], ["#FFEDD5", "#FED7AA", "#FB923C", "#C2410C", "#7C2D12"]);
       case "participacion":
@@ -170,10 +160,19 @@
         if (!in20.disponible) return "#334155";
         return pickRampColor(in20.pct_60_mas, [14, 19, 24, 29], ["#E0E7FF", "#A5B4FC", "#6366F1", "#4338CA", "#312E81"]);
       }
-      case "crecimiento": {
-        const in20 = props.inegi_2020 || {};
-        if (!in20.disponible || !in20.razon_ln_pob18) return "#334155";
-        return pickRampColor(in20.razon_ln_pob18, [0.95, 1.05, 1.15, 1.3], ["#E2E8F0", "#BAE6FD", "#38BDF8", "#0284C7", "#0369A1"]);
+      case "prioridad_digital": {
+        if (!(props.inegi_2020 || {}).disponible) return "#334155";
+        return pickRampColor(props.prioridad_digital || 0, [40, 52, 64, 76], ["#FEF3C7", "#FDE68A", "#F59E0B", "#D97706", "#92400E"]);
+      }
+      case "prioridad_territorial": {
+        if (!(props.inegi_2020 || {}).disponible) return "#334155";
+        return pickRampColor(props.prioridad_territorial || 0, [38, 48, 58, 68], ["#E0E7FF", "#A5B4FC", "#6366F1", "#4338CA", "#312E81"]);
+      }
+      case "canal": {
+        if (props.canal_sugerido === "Digital") return "#F59E0B";
+        if (props.canal_sugerido === "Híbrido") return "#10B981";
+        if (props.canal_sugerido === "Territorial") return "#6366F1";
+        return "#334155";
       }
       default:
         return "#64748B";
@@ -243,13 +242,7 @@
     let metricLabel = "Ganador";
     let metricVal = `${winInfo.short} (${m.ganador === "morena" ? fmtPct(m.pct_morena) : m.ganador === "oposicion" ? fmtPct(m.pct_oposicion) : fmtPct(m.margen_pct)})`;
 
-    if (state.layer === "competitividad") {
-      metricLabel = "Margen 1.º vs 2.º";
-      metricVal = `${fmtPct(m.margen_pct)} (${fmtInt.format(m.margen_votos)} v.)`;
-    } else if (state.layer === "prioridad") {
-      metricLabel = "Prioridad";
-      metricVal = `${props.indice_prioridad} / 100`;
-    } else if (state.layer === "abstencion") {
+    if (state.layer === "abstencion") {
       metricLabel = "Abstención";
       metricVal = `${fmtPct(m.abstencion_pct)} (${fmtInt.format(m.abstencion_votos)} elect.)`;
     } else if (state.layer === "participacion") {
@@ -271,10 +264,15 @@
       const in20 = props.inegi_2020 || {};
       metricLabel = "Adultos 60+";
       metricVal = in20.disponible ? `${in20.pct_60_mas.toFixed(1)}% (${fmtInt.format(in20.pob_60_mas)} hab.)` : "Sin dato";
-    } else if (state.layer === "crecimiento") {
-      const in20 = props.inegi_2020 || {};
-      metricLabel = "Expansión LN '24 / Pob18+ '20";
-      metricVal = in20.disponible && in20.razon_ln_pob18 ? `${in20.razon_ln_pob18.toFixed(2)}x` : "Sin dato";
+    } else if (state.layer === "prioridad_digital") {
+      metricLabel = "Prioridad Digital";
+      metricVal = (props.inegi_2020 || {}).disponible ? `${(props.prioridad_digital || 0).toFixed(1)} / 100` : "Sin dato";
+    } else if (state.layer === "prioridad_territorial") {
+      metricLabel = "Prioridad Territorial";
+      metricVal = (props.inegi_2020 || {}).disponible ? `${(props.prioridad_territorial || 0).toFixed(1)} / 100` : "Sin dato";
+    } else if (state.layer === "canal") {
+      metricLabel = "Canal Sugerido";
+      metricVal = props.canal_sugerido || "Sin dato";
     }
 
     return `
@@ -305,24 +303,6 @@
         ["#60A5FA", "PAN-PRI-PRD cerrado (< 10 pts)"],
         ["#1E3A8A", "PAN-PRI-PRD sólido (≥ 10 pts)"],
         ["#D97706", "Empate / Otro"],
-      ];
-    } else if (state.layer === "competitividad") {
-      title = "Secciones Bisagra";
-      sub = "Margen 1.º vs 2.º lugar";
-      rows = [
-        ["#991B1B", "Muy cerrada (< 2.5%)"],
-        ["#EA580C", "Bisagra (2.5% – 5%)"],
-        ["#F59E0B", "Competida (5% – 10%)"],
-        ["#E2E8F0", "Definida (≥ 10%)"],
-      ];
-    } else if (state.layer === "prioridad") {
-      title = "Prioridad Estratégica";
-      sub = "Margen + abstención + padrón";
-      rows = [
-        ["#064E3B", "Máxima (≥ 72)"],
-        ["#047857", "Alta (62 – 72)"],
-        ["#10B981", "Media (50 – 62)"],
-        ["#86EFAC", "Moderada (< 50)"],
       ];
     } else if (state.layer === "abstencion") {
       title = "Abstencionismo 2024";
@@ -384,15 +364,34 @@
         ["#A5B4FC", "14% – 19%"],
         ["#E0E7FF", "< 14%"],
       ];
-    } else if (state.layer === "crecimiento") {
-      title = "Expansión Urbana ('20–'24)";
-      sub = "Razón Lista Nominal '24 / Pob18+ '20";
+    } else if (state.layer === "prioridad_digital") {
+      title = "Prioridad Digital (0–100)";
+      sub = "Internet + jóvenes 18–24 + escolaridad";
       rows = [
-        ["#0369A1", "Alta expansión (≥ 1.30x)"],
-        ["#0284C7", "Crecimiento (1.15 – 1.30x)"],
-        ["#38BDF8", "Moderado (1.05 – 1.15x)"],
-        ["#BAE6FD", "Estable (0.95 – 1.05x)"],
-        ["#E2E8F0", "Contracción (< 0.95x)"],
+        ["#92400E", "Máxima (≥ 76)"],
+        ["#D97706", "Alta (64 – 76)"],
+        ["#F59E0B", "Media (52 – 64)"],
+        ["#FDE68A", "Moderada (40 – 52)"],
+        ["#FEF3C7", "Baja (< 40)"],
+      ];
+    } else if (state.layer === "prioridad_territorial") {
+      title = "Prioridad Territorial (0–100)";
+      sub = "Brecha internet + adultos 60+ + margen";
+      rows = [
+        ["#312E81", "Máxima (≥ 68)"],
+        ["#4338CA", "Alta (58 – 68)"],
+        ["#6366F1", "Media (48 – 58)"],
+        ["#A5B4FC", "Moderada (38 – 48)"],
+        ["#E0E7FF", "Baja (< 38)"],
+      ];
+    } else if (state.layer === "canal") {
+      title = "Canal Sugerido";
+      sub = "Estrategia por conectividad y edad";
+      rows = [
+        ["#F59E0B", "Digital (28 secc.)"],
+        ["#10B981", "Híbrido (42 secc.)"],
+        ["#6366F1", "Territorial (394 secc.)"],
+        ["#334155", "Sin dato censal (20 secc.)"],
       ];
     }
 

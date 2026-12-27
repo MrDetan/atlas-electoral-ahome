@@ -1,5 +1,5 @@
 /* Service Worker — Atlas Electoral Ahome (Modo Offline PWA) */
-const CACHE_NAME = "atlas-electoral-ahome-v2";
+const CACHE_NAME = "atlas-electoral-ahome-v3";
 
 const CORE_ASSETS = [
   "./",

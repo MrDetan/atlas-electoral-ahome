@@ -162,11 +162,11 @@
       }
       case "prioridad_digital": {
         if (!(props.inegi_2020 || {}).disponible) return "#334155";
-        return pickRampColor(props.prioridad_digital || 0, [40, 52, 64, 76], ["#FEF3C7", "#FDE68A", "#F59E0B", "#D97706", "#92400E"]);
+        return pickRampColor(props.prioridad_digital || 0, [38, 46, 54, 62], ["#FEF3C7", "#FDE68A", "#F59E0B", "#D97706", "#92400E"]);
       }
       case "prioridad_territorial": {
         if (!(props.inegi_2020 || {}).disponible) return "#334155";
-        return pickRampColor(props.prioridad_territorial || 0, [38, 48, 58, 68], ["#E0E7FF", "#A5B4FC", "#6366F1", "#4338CA", "#312E81"]);
+        return pickRampColor(props.prioridad_territorial || 0, [35, 41, 47, 54], ["#E0E7FF", "#A5B4FC", "#6366F1", "#4338CA", "#312E81"]);
       }
       case "canal": {
         if (props.canal_sugerido === "Digital") return "#F59E0B";
@@ -368,29 +368,29 @@
       title = "Prioridad Digital (0–100)";
       sub = "Internet + jóvenes 18–24 + escolaridad";
       rows = [
-        ["#92400E", "Máxima (≥ 76)"],
-        ["#D97706", "Alta (64 – 76)"],
-        ["#F59E0B", "Media (52 – 64)"],
-        ["#FDE68A", "Moderada (40 – 52)"],
-        ["#FEF3C7", "Baja (< 40)"],
+        ["#92400E", "Máxima (≥ 62)"],
+        ["#D97706", "Alta (54 – 62)"],
+        ["#F59E0B", "Media (46 – 54)"],
+        ["#FDE68A", "Moderada (38 – 46)"],
+        ["#FEF3C7", "Baja (< 38)"],
       ];
     } else if (state.layer === "prioridad_territorial") {
       title = "Prioridad Territorial (0–100)";
       sub = "Brecha internet + adultos 60+ + margen";
       rows = [
-        ["#312E81", "Máxima (≥ 68)"],
-        ["#4338CA", "Alta (58 – 68)"],
-        ["#6366F1", "Media (48 – 58)"],
-        ["#A5B4FC", "Moderada (38 – 48)"],
-        ["#E0E7FF", "Baja (< 38)"],
+        ["#312E81", "Máxima (≥ 54)"],
+        ["#4338CA", "Alta (47 – 54)"],
+        ["#6366F1", "Media (41 – 47)"],
+        ["#A5B4FC", "Moderada (35 – 41)"],
+        ["#E0E7FF", "Baja (< 35)"],
       ];
     } else if (state.layer === "canal") {
       title = "Canal Sugerido";
-      sub = "Estrategia por conectividad y edad";
+      sub = "Comparativa P. Digital vs P. Territorial";
       rows = [
-        ["#F59E0B", "Digital (28 secc.)"],
-        ["#10B981", "Híbrido (42 secc.)"],
-        ["#6366F1", "Territorial (394 secc.)"],
+        ["#F59E0B", "Digital (164 secc.)"],
+        ["#10B981", "Híbrido (170 secc.)"],
+        ["#6366F1", "Territorial (130 secc.)"],
         ["#334155", "Sin dato censal (20 secc.)"],
       ];
     }

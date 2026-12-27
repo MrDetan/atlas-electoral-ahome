@@ -1109,9 +1109,10 @@ def build_all() -> None:
             edu_f = min(1.0, inegi_sec.get("graproes", 0.0) / 14.0)
             prio_digital = round((0.35 * net_f + 0.25 * jov_f + 0.15 * edu_f + 0.15 * abst_factor + 0.10 * size_factor) * 100.0, 1)
             prio_territorial = round((0.35 * (1.0 - net_f) + 0.25 * may_f + 0.20 * comp_factor + 0.20 * size_factor) * 100.0, 1)
-            if inegi_sec.get("pct_internet", 0.0) >= 72.0 and inegi_sec.get("pct_18_24", 0.0) >= 16.0:
+            diff_dt = prio_digital - prio_territorial
+            if diff_dt >= 12.0:
                 canal_sug = "Digital"
-            elif inegi_sec.get("pct_internet", 0.0) < 60.0 or inegi_sec.get("pct_60_mas", 0.0) >= 22.0:
+            elif diff_dt <= -5.0:
                 canal_sug = "Territorial"
             else:
                 canal_sug = "Híbrido"
